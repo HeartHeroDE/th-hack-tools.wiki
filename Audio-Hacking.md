@@ -124,4 +124,27 @@ Let's assume we want to import the track "Dusk Falls" from Fire Emblem Fates wit
 
 To get the loop length we subtract the start point from the end point. Therefore the loop length is 7697328 - 390672 = 7306656 Samples.
 
-Now we enter the values for the loop start and loop length in samples and export the KTSS. The result is a file that loops correctly when imported into Fire Emblem: Three Houses or played by using VGMStream.
+Now we enter the values for the loop start and loop length in samples and export the KTSS. The result is a file that loops correctly when imported into Fire Emblem: Three Houses or being played by using VGMStream.
+
+# 4) Import KTSS into KTSL2STBIN
+
+If you sucessfully created new KTSS files you can now import them into KTSL2STBIN to make them playable in Fire Emblem. At the moment it is only possible to replace tracks with tracks that are equal or smaller in size.
+
+Open your KTSL2STBIN file. Search for the Signature `09 D4 F4 15` - This is a signature used before each KTSS file within the archive file. Using a handy tool like HxD you can search for this byte sequence and get the Position of all KTSS files. 
+
+Let's say we want to replace the track "Winds of Fòdlan". If you exported all music by extracting `BGM.ktsl2stbin` the file `00.ktss` is the right file. This means it's the first search result when searching for the signature `09 D4 F4 15`. You should now be at the offset `0x40` and at the starting position of a subheader with information for the KTSS file that follows next.
+
+This subheader has the following structure:
+
+Name | Length | Description
+------------ | ------------- | -------------
+`09 D4 F4 15` | 4 Byte | The signature of the subheader
+Length with Subheader | 4 Byte | An Int32 declaring the total size of the following KTSS including this subheader
+Unknown | 4 Byte | We can assume that it's some form of checksum. Doesn't seem to be important.
+Subheader length | 4 Byte | The length of the subheader itself
+KTSS length | 4 Byte | The length of the KTSS file
+NULL Bytes | Dynamic | Subheader length - 20 Bytes = Count of NULL bytes
+
+Imporant for now is only the KTSS length. Make sure that the file that replaces the KTSS has **exactly the same length**. You can achieve this by expanding your new KTSS file with 00 bytes until you have the exact same size as the file you want to replace. Then you simply replace the contents of the KTSS that follows the subheader and save your file.
+
+Congratulations - You can now listen to new music in Fire Emblem: Three Houses. :)
